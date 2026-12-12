@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#071822">
+  <meta name="description" content="雪夜星光小镇：一座可以自由漫步、收集星光、用手势点亮的圣诞小镇。">
+  <title>雪夜星光小镇 · 星光信使</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loadingScreen" class="screen screen--loading">
+    <div class="loading-mark">✦</div>
+    <p>正在让第一片雪落下</p>
+  </div>
+
+  <canvas id="gameCanvas" aria-label="雪夜星光小镇 3D 场景"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+
+  <section class="screen screen--welcome" id="welcomeScreen" aria-labelledby="welcomeTitle">
+    <div class="welcome-panel">
+      <div class="brand-row">
+        <span class="brand-star">✦</span>
+        <span class="brand-name">SNOWLIGHT TOWN<small>A CHRISTMAS EVE STORY</small></span>
+        <span class="brand-year">25 · XII</span>
+      </div>
+      <p class="eyebrow">一封需要亲自走完的圣诞祝福</p>
+      <h1 id="welcomeTitle">
+        <span>雪夜</span><span>星光小镇</span>
+      </h1>
+      <p class="welcome-lede">
+        圣诞前夜，一座被遗忘的小镇停在雪里。<br>
+        请替我把散落的星光找回来，再替我把最后一份礼物，送到钟楼下。
+      </p>
+
+      <form class="start-form" id="startForm">
+        <div class="field-grid">
+          <label class="field">
+            <span>这封信写给</span>
+            <input id="startTo" maxlength="18" value="亲爱的你" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>你的署名</span>
+            <input id="startFrom" maxlength="18" value="你远方的好朋友" autocomplete="off">
+          </label>
+        </div>
+        <label class="field">
+          <span>藏在星光里的祝福</span>
+          <textarea id="startBlessing" rows="3" maxlength="220">愿你的冬天永远有热可可与拥抱，愿每一盏为你亮起的灯，都刚好照在回家的路上。</textarea>
+        </label>
+        <button class="primary-button" id="enterTown" type="submit">
+          <span>领取地图，走进小镇</span>
+          <i>→</i>
+        </button>
+      </form>
+
+      <div class="feature-line">
+        <span><i>WASD</i> 漫步</span>
+        <span><i>E</i> 互动</span>
+        <span><i>✋</i> 手势魔法</span>
+        <span><i>♪</i> 平安夜</span>
+      </div>
+      <p class="privacy-line">推荐桌面 Chrome / Edge 或手机 Safari / Chrome · 摄像头画面只在本地处理</p>
+    </div>
+    <div class="welcome-wordmark" aria-hidden="true">
+      <span>STARLIGHT</span>
+      <strong>信使</strong>
+      <span>MESSENGER</span>
+    </div>
+  </section>
+
+  <div class="game-hud is-hidden" id="gameHud">
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span class="hud-brand__star">✦</span>
+        <span>SNOWLIGHT<small>星光信使</small></span>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-text-button" id="openMap" type="button" aria-label="打开手绘地图">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m3 5 4-2 6 2 4-2v12l-4 2-6-2-4 2V5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M7 3v12m6-10v12" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span>地图</span>
+        </button>
+        <button class="icon-text-button" id="openPersonalize" type="button" aria-label="修改祝福">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3.5 14.5V17h2.5L16 7l-2.5-2.5L3.5 14.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="m12.6 5.3 2.5 2.5" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span>写祝福</span>
+        </button>
+        <button class="icon-text-button" id="openGestures" type="button" aria-label="开启手势魔法">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7.5 10V5.7a1.4 1.4 0 1 1 2.8 0V9m0-1V4a1.4 1.4 0 1 1 2.8 0v5m0-1.5V6a1.4 1.4 0 1 1 2.8 0v5c0 4.2-2.4 6.6-6.2 6.6-3.2 0-5-1.7-6.1-4.2l-1.4-3.2a1.5 1.5 0 0 1 2.6-1.5l1.7 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>手势魔法</span>
+        </button>
+        <button class="icon-text-button music-button" id="musicToggle" type="button" aria-label="关闭音乐" aria-pressed="true">
+          <span class="music-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>平安夜</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="quest-card" aria-label="任务进度">
+      <div class="quest-card__head">
+        <span>CHRISTMAS EVE</span>
+        <span id="questPercent">0%</span>
+      </div>
+      <h2 id="questTitle">先去找钟楼下的邮差</h2>
+      <p id="questText">他说，今晚的所有灯光都在等一个愿意帮忙的人。</p>
+      <div class="quest-progress"><i id="questBar"></i></div>
+      <div class="quest-counters">
+        <span><i>✦</i><b id="starCount">0</b>/12 星光</span>
+        <span><i>🎁</i><b id="giftCount">0</b>/3 礼物</span>
+      </div>
+      <div class="side-progress">
+        <span title="雪人靶">⛄ <b id="snowmanCount">0</b>/5</span>
+        <span title="冰晶">◈ <b id="crystalCount">0</b>/3</span>
+        <span title="钟声">♢ <b id="bellState">未响</b></span>
+        <span title="小鹿">♡ <b id="deerState">未喂</b></span>
+      </div>
+    </aside>
+
+    <div class="interaction-prompt" id="interactionPrompt" aria-live="polite">
+      <button id="interactButton" type="button"><kbd>E</kbd><span id="interactText">互动</span></button>
+    </div>
+
+    <div class="dialogue is-hidden" id="dialogue" role="dialog" aria-modal="false" aria-labelledby="dialogueName">
+      <div class="dialogue-portrait" id="dialoguePortrait">✉</div>
+      <div class="dialogue-body">
+        <span class="dialogue-location" id="dialogueLocation">钟楼广场</span>
+        <h3 id="dialogueName">邮差阿岚</h3>
+        <p id="dialogueText"></p>
+      </div>
+      <button id="dialogueNext" type="button" aria-label="继续对话">继续 <span>→</span></button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <i id="toastIcon">✦</i>
+      <span id="toastText"></span>
+    </div>
+
+    <div class="control-hint">
+      <span><kbd>WASD</kbd> 移动</span>
+      <span><kbd>Shift</kbd> 奔跑</span>
+      <span><kbd>Space</kbd> 跳跃</span>
+      <span><kbd>E</kbd> 互动</span>
+      <span><kbd>拖动</kbd> 环视</span>
+    </div>
+
+    <div class="gesture-panel is-hidden" id="gesturePanel" aria-label="视觉手势识别">
+      <div class="gesture-head">
+        <div>
+          <span class="live-dot"></span>
+          MAGIC VISION · 视觉魔法
+        </div>
+        <button class="round-button" id="closeGestures" type="button" aria-label="关闭手势识别">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="gesture-view">
+        <video id="gestureVideo" autoplay muted playsinline></video>
+        <canvas id="gestureCanvas"></canvas>
+        <div class="gesture-scan"></div>
+        <div class="gesture-placeholder" id="gesturePlaceholder">
+          <span>✋</span>
+          <strong>今晚也可以用手施法</strong>
+          <small>张开手掌移动 · 握拳拾取 · 竖拇指互动 · 食指扔雪球</small>
+          <button id="enableGestures" type="button">允许摄像头</button>
+        </div>
+        <div class="gesture-status">
+          <span id="gestureStatus">等待开启</span>
+          <b id="gestureName">· · ·</b>
+        </div>
+        <div class="gesture-meter"><i id="gestureMeter"></i></div>
+      </div>
+      <div class="gesture-tips">
+        <span>✋ 移动</span><span>✊ 拾取</span><span>👍 互动</span><span>☝ 雪球</span>
+      </div>
+    </div>
+
+    <div class="touch-controls" id="touchControls" aria-hidden="true">
+      <div class="joystick-base" id="joystickBase">
+        <div class="joystick-stick" id="joystickStick"></div>
+      </div>
+      <button class="throw-button" id="throwButton" type="button">❄<small>投雪球</small></button>
+      <button class="jump-button" id="jumpButton" type="button">↑<small>跳跃</small></button>
+    </div>
+
+    <div class="magic-cursor" id="magicCursor" aria-hidden="true"></div>
+  </div>
+
+  <section class="modal-layer" id="mapLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="modal-backdrop" data-close="mapLayer"></div>
+    <div class="map-sheet">
+      <button class="round-button modal-close" type="button" data-close="mapLayer" aria-label="关闭地图">×</button>
+      <p class="modal-overline">THE POSTMAN'S MAP · 手绘地图</p>
+      <h2 id="mapTitle">雪夜星光小镇</h2>
+      <div class="map-frame">
+        <svg viewBox="0 0 720 450" role="img" aria-label="雪夜小镇地图">
+          <path d="M80 410C115 328 170 294 254 276C363 253 438 269 524 218C588 180 626 127 675 75" fill="none" stroke="#9b7b4f" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+          <path d="M32 334C101 311 139 326 194 351C249 376 318 381 389 356C466 329 532 324 684 363" fill="none" stroke="#c1a576" stroke-opacity=".42" stroke-width="2"/>
+          <ellipse cx="145" cy="255" rx="82" ry="48" fill="#a7cfd0" fill-opacity=".24" stroke="#b8deda" stroke-opacity=".45"/>
+          <text x="120" y="259" fill="#d8eee8" font-size="12">结冰湖</text>
+          <g fill="#f6ead1">
+            <path d="M292 214h75v37h-75z" fill="#d3aa74"/>
+            <path d="m278 214 51-36 52 36Z" fill="#f6ead1"/>
+            <text x="304" y="238" fill="#5a3c2b" font-size="12">邮局</text>
+          </g>
+          <g fill="#f6ead1">
+            <path d="M403 87h69v36h-69z" fill="#d89a88"/>
+            <path d="m391 87 46-32 47 32Z" fill="#f6ead1"/>
+            <text x="411" y="110" fill="#5a3c2b" font-size="12">面包房</text>
+          </g>
+          <g fill="#f6ead1">
+            <path d="M514 276h65v38h-65z" fill="#8eaa93"/>
+            <path d="m503 276 43-31 44 31Z" fill="#f6ead1"/>
+            <text x="522" y="300" fill="#30463d" font-size="12">老屋</text>
+          </g>
+          <g transform="translate(353 318)">
+            <path d="M0 38V-35L28-58 56-35V38Z" fill="#d6b676" stroke="#f8ead0" stroke-width="2"/>
+            <circle cx="28" cy="-10" r="10" fill="#f8ead0"/>
+            <text x="5" y="58" fill="#f8ead0" font-size="12">钟楼</text>
+          </g>
+          <g transform="translate(338 201)">
+            <path d="m29 0 33 24-13 42H9L-4 24 29 0Z" fill="#32614d" stroke="#f2d994" stroke-width="2"/>
+            <path d="m29 3 3 9 9 1-7 5 2 9-7-5-7 5 2-9-7-5 9-1 3-9Z" fill="#f2d994"/>
+            <text x="-8" y="83" fill="#f6ead1" font-size="13">星光圣诞树</text>
+          </g>
+          <g fill="#f2d994">
+            <circle cx="122" cy="141" r="4"/><circle cx="238" cy="88" r="4"/>
+            <circle cx="339" cy="166" r="4"/><circle cx="581" cy="130" r="4"/>
+            <circle cx="628" cy="321" r="4"/><circle cx="250" cy="351" r="4"/>
+          </g>
+          <g fill="#c4e2dc" font-size="10">
+            <text x="96" y="129">✦ 星光</text><text x="577" y="114">✦ 星光</text>
+            <text x="610" y="344">✦ 星光</text><text x="223" y="375">✦ 星光</text>
+          </g>
+          <path d="M40 70c15-13 30-17 47-10" fill="none" stroke="#d7b776" stroke-width="2"/>
+          <text x="42" y="55" fill="#d7b776" font-size="12">N</text>
+          <circle cx="365" cy="396" r="8" fill="#d87068"/>
+          <text x="380" y="401" fill="#f6ead1" font-size="11">MESSENGER</text>
+        </svg>
+      </div>
+      <div class="map-legend">
+        <span>✦ 12 颗散落星光</span>
+        <span>🎁 3 份待送礼物</span>
+        <span>⛄ 5 个雪人靶</span>
+        <span>◈ 3 枚湖面冰晶</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal-layer" id="editorLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-backdrop" data-close="editorLayer"></div>
+    <form class="paper-modal" id="editorForm">
+      <button class="round-button modal-close" type="button" data-close="editorLayer" aria-label="关闭编辑器">×</button>
+      <p class="modal-overline">WRITE THE WISH · 改写这封信</p>
+      <h2 id="editorTitle">让小镇记住你们的名字</h2>
+      <p class="paper-note">内容会写进专属链接。朋友打开后，会看到同一座被点亮的雪夜小镇。</p>
+      <div class="field-grid">
+        <label class="field"><span>收件人</span><input id="editorTo" maxlength="18"></label>
+        <label class="field"><span>你的署名</span><input id="editorFrom" maxlength="18"></label>
+      </div>
+      <label class="field"><span>最后拼进星空的祝福</span><textarea id="editorBlessing" rows="4" maxlength="220"></textarea></label>
+      <div class="paper-actions">
+        <button class="primary-button" id="saveEditor" type="submit">保存祝福</button>
+        <button class="secondary-button" id="copyLink" type="button">复制专属链接</button>
+      </div>
+      <p class="share-link" id="shareLinkText"></p>
+    </form>
+  </section>
+
+  <section class="modal-layer wish-layer" id="wishLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+    <div class="wish-stars" aria-hidden="true"></div>
+    <form class="wish-card" id="wishForm">
+      <p class="modal-overline">THE LAST LIGHT · 最后一束光</p>
+      <div class="wish-ornament">✦</div>
+      <h2 id="wishTitle">把一个小愿望<br>留给明年的自己</h2>
+      <p>它会保存在这台设备里。明年再回来，星光会替你记得。</p>
+      <textarea id="wishInput" maxlength="100" rows="3" placeholder="比如：明年也要和喜欢的人一起看雪。"></textarea>
+      <button class="primary-button" type="submit">许愿，点亮整座小镇</button>
+    </form>
+  </section>
+
+  <section class="ending-screen" id="endingScreen" aria-hidden="true" aria-labelledby="endingTitle">
+    <div class="ending-glow" aria-hidden="true"></div>
+    <div class="ending-content">
+      <p class="ending-kicker" id="endingKicker">THE TOWN REMEMBERS YOU</p>
+      <h2 id="endingTitle"><span id="endingTo">亲爱的你</span></h2>
+      <div class="ending-divider"><i></i><span>✦</span><i></i></div>
+      <p class="ending-blessing" id="endingBlessing"></p>
+      <blockquote id="endingWish"></blockquote>
+      <p class="ending-from">FROM <strong id="endingFrom"></strong> · CHRISTMAS EVE 2026</p>
+      <div class="ending-actions">
+        <button class="primary-button" id="stayInTown" type="button">继续在小镇走走</button>
+        <button class="secondary-button" id="savePhoto" type="button">保存今晚的合影</button>
+        <button class="secondary-button" id="shareTown" type="button">把小镇分享出去</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="photo-flash" id="photoFlash" aria-hidden="true"></div>
+
+  <script>
+    window.setTimeout(() => {
+      if (window.__snowlightModulesLoaded) {
+        return;
+      }
+      const message = document.querySelector("#loadingScreen p");
+      if (message) {
+        message.innerHTML = "浏览器拦截了本地网页模块。<br>请关闭本页，双击同文件夹里的“打开雪夜小镇.bat”；正式分享时请把整个文件夹部署到 HTTPS。";
+      }
+    }, 7000);
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
